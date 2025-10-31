@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juego de Memoria</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Juego de Memoria</h1>
+        <div class="game-info">
+            <div class="moves">Movimientos: <span id="moves">0</span></div>
+            <div class="timer">Tiempo: <span id="timer">0:00</span></div>
+        </div>
+        <div id="game">
+            <div class="memory-game">
+                <div class="memory-card" data-framework="1">
+                    <img class="front-face" src="https://raw.githubusercontent.com/75851726-png/Actividad_Mary_Altuna/main/img/estrella.png" alt="Estrella">
+                    <div class="back-face">?</div>
+                </div>
+                <div class="memory-card" data-framework="1">
+                    <img class="front-face" src="https://raw.githubusercontent.com/75851726-png/Actividad_Mary_Altuna/main/img/estrella.png" alt="Estrella">
+                    <div class="back-face">?</div>
+                </div>
+                <div class="memory-card" data-framework="2">
+                    <img class="front-face" src="https://raw.githubusercontent.com/75851726-png/Actividad_Mary_Altuna/main/img/corazon.png" alt="Corazón">
+                    <div class="back-face">?</div>
+                </div>
+                <div class="memory-card" data-framework="2">
+                    <img class="front-face" src="https://raw.githubusercontent.com/75851726-png/Actividad_Mary_Altuna/main/img/corazon.png" alt="Corazón">
+                    <div class="back-face">?</div>
+                </div>
+                <div class="memory-card" data-framework="3">
+                    <img class="front-face" src="https://raw.githubusercontent.com/75851726-png/Actividad_Mary_Altuna/main/img/luna.png" alt="Luna">
+                    <div class="back-face">?</div>
+                </div>
+                <div class="memory-card" data-framework="3">
+                    <img class="front-face" src="https://raw.githubusercontent.com/75851726-png/Actividad_Mary_Altuna/main/img/luna.png" alt="Luna">
+                    <div class="back-face">?</div>
+                </div>
+                <div class="memory-card" data-framework="4">
+                    <img class="front-face" src="https://raw.githubusercontent.com/75851726-png/Actividad_Mary_Altuna/main/img/sol.png" alt="Sol">
+                    <div class="back-face">?</div>
+                </div>
+                <div class="memory-card" data-framework="4">
+                    <img class="front-face" src="https://raw.githubusercontent.com/75851726-png/Actividad_Mary_Altuna/main/img/sol.png" alt="Sol">
+                    <div class="back-face">?</div>
+                </div>
+            </div>
+        </div>
+        <button id="restart" class="hide">Jugar de Nuevo</button>
+    </div>
+
+    <script>
+        const cards = document.querySelectorAll('.memory-card');
+        const movesDisplay = document.getElementById('moves');
+        const timerDisplay = document.getElementById('timer');
+        const restartButton = document.getElementById('restart');
+
+        let hasFlippedCard = false;
+        let lockBoard = false;
+        let firstCard, secondCard;
+        let moves = 0;
+        let matches = 0;
+        let timeStarted = false;
+        let timer;
+        let seconds = 0;
+
+        function flipCard() {
+            if (lockBoard) return;
+            if (this === firstCard) return;
+
+            this.classList.add('flip');
+
+            if (!timeStarted) {
+                startTimer();
+                timeStarted = true;
+            }
+
+            if (!hasFlippedCard) {
+                hasFlippedCard = true;
+                firstCard = this;
+                return;
+            }
+
+            secondCard = this;
+            moves++;
+            movesDisplay.textContent = moves;
+            checkForMatch();
+        }
+
+        function checkForMatch() {
+            let isMatch = firstCard.dataset.framework === secondCard.dataset.framework;
+            isMatch ? disableCards() : unflipCards();
+        }
+
+        function disableCards() {
+            firstCard.removeEventListener('click', flipCard);
+            secondCard.removeEventListener('click', flipCard);
+            matches++;
+
+            if (matches === 4) {
+                clearInterval(timer);
+                setTimeout(() => {
+                    restartButton.classList.remove('hide');
+                }, 500);
+            }
+
+            resetBoard();
+        }
+
+        function unflipCards() {
+            lockBoard = true;
+
+            setTimeout(() => {
+                firstCard.classList.remove('flip');
+                secondCard.classList.remove('flip');
+                resetBoard();
+            }, 1500);
+        }
+
+        function resetBoard() {
+            [hasFlippedCard, lockBoard] = [false, false];
+            [firstCard, secondCard] = [null, null];
+        }
+
+        function shuffle() {
+            cards.forEach(card => {
+                let randomPos = Math.floor(Math.random() * 8);
+                card.style.order = randomPos;
+            });
+        }
+
+        function startTimer() {
+            timer = setInterval(() => {
+                seconds++;
+                const minutes = Math.floor(seconds / 60);
+                const remainingSeconds = seconds % 60;
+                timerDisplay.textContent = `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        function restartGame() {
+            clearInterval(timer);
+            seconds = 0;
+            moves = 0;
+            matches = 0;
+            timeStarted = false;
+            timerDisplay.textContent = "0:00";
+            movesDisplay.textContent = "0";
+            
+            cards.forEach(card => {
+                card.classList.remove('flip');
+                card.addEventListener('click', flipCard);
+            });
+            
+            setTimeout(() => {
+                shuffle();
+                restartButton.classList.add('hide');
+            }, 500);
+        }
+
+        cards.forEach(card => card.addEventListener('click', flipCard));
+        restartButton.addEventListener('click', restartGame);
+        shuffle();
+    </script>
+</body>
+</html>
+            <div class="question-container">
+                <h2>Pregunta 1:</h2>
+                <p>¿Cuál es la capital de Francia?</p>
+                <div class="options">
+                    <label><input type="radio" name="q1" value="a"> Londres</label>
+                    <label><input type="radio" name="q1" value="b"> París</label>
+                    <label><input type="radio" name="q1" value="c"> Madrid</label>
+                    <label><input type="radio" name="q1" value="d"> Roma</label>
+                </div>
+            </div>
+
+            <div class="question-container">
+                <h2>Pregunta 2:</h2>
+                <p>¿En qué año comenzó la Segunda Guerra Mundial?</p>
+                <div class="options">
+                    <label><input type="radio" name="q2" value="a"> 1939</label>
+                    <label><input type="radio" name="q2" value="b"> 1941</label>
+                    <label><input type="radio" name="q2" value="c"> 1945</label>
+                    <label><input type="radio" name="q2" value="d"> 1938</label>
+                </div>
+            </div>
+
+            <div class="question-container">
+                <h2>Pregunta 3:</h2>
+                <p>¿Cuál es el planeta más grande del sistema solar?</p>
+                <div class="options">
+                    <label><input type="radio" name="q3" value="a"> Marte</label>
+                    <label><input type="radio" name="q3" value="b"> Venus</label>
+                    <label><input type="radio" name="q3" value="c"> Júpiter</label>
+                    <label><input type="radio" name="q3" value="d"> Saturno</label>
+                </div>
+            </div>
+
+            <button id="submit">Enviar Respuestas</button>
+            <div id="results" class="hide"></div>
+        </div>
+    </div>
+    <script>
+        document.getElementById('submit').addEventListener('click', function() {
+            const correctAnswers = {
+                q1: 'b',
+                q2: 'a',
+                q3: 'c'
+            };
+            
+            let score = 0;
+            let total = Object.keys(correctAnswers).length;
+            
+            for (let question in correctAnswers) {
+                const selectedAnswer = document.querySelector(`input[name="${question}"]:checked`);
+                if (selectedAnswer && selectedAnswer.value === correctAnswers[question]) {
+                    score++;
+                }
+            }
+            
+            const results = document.getElementById('results');
+            results.innerHTML = `Tu puntuación: ${score} de ${total}`;
+            results.classList.remove('hide');
+        });
+    </script>
+</body>
+</html>
